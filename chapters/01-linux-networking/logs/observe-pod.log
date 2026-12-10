@@ -1,0 +1,84 @@
+
+===== Pods =====
+NAME                    READY   STATUS    RESTARTS   AGE     IP           NODE            NOMINATED NODE   READINESS GATES
+client                  1/1     Running   0          2m59s   10.244.2.2   cil-a-worker    <none>           <none>
+echo-5875c85df5-fmddk   1/1     Running   0          2m59s   10.244.2.3   cil-a-worker    <none>           <none>
+echo-5875c85df5-gm569   1/1     Running   0          2m59s   10.244.1.2   cil-a-worker2   <none>           <none>
+pair                    2/2     Running   0          2m59s   10.244.1.3   cil-a-worker2   <none>           <none>
+
+===== pair: network namespace cni-d7fb6c4b-3a70-9619-c00f-862937926a95 on cil-a-worker2, as seen from the node =====
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00 promiscuity 0 allmulti 0 minmtu 0 maxmtu 0 addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 524280 tso_max_segs 65535 gro_max_size 65536 gso_ipv4_max_size 65536 gro_ipv4_max_size 65536 
+2: eth0@if4: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default qlen 1000
+    link/ether 62:2f:c9:b7:3f:bc brd ff:ff:ff:ff:ff:ff link-netnsid 0 promiscuity 0 allmulti 0 minmtu 68 maxmtu 65535 
+    veth addrgenmode eui64 numtxqueues 4 numrxqueues 4 gso_max_size 65536 gso_max_segs 65535 tso_max_size 524280 tso_max_segs 65535 gro_max_size 65536 gso_ipv4_max_size 65536 gro_ipv4_max_size 65536 
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host proto kernel_lo 
+       valid_lft forever preferred_lft forever
+2: eth0@if4: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 62:2f:c9:b7:3f:bc brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet 10.244.1.3/24 brd 10.244.1.255 scope global eth0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::602f:c9ff:feb7:3fbc/64 scope link proto kernel_ll 
+       valid_lft forever preferred_lft forever
+default via 10.244.1.1 dev eth0 
+10.244.1.0/24 via 10.244.1.1 dev eth0 src 10.244.1.3 
+10.244.1.1 dev eth0 scope link src 10.244.1.3 
+
+===== cil-a-worker2: the veth with ifindex 4 (eth0's peer), its address, and the node routes =====
+4: vethfbcdd17b@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default \    link/ether 8e:b5:de:00:8e:82 brd ff:ff:ff:ff:ff:ff link-netns cni-d7fb6c4b-3a70-9619-c00f-862937926a95
+4: vethfbcdd17b@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default 
+    link/ether 8e:b5:de:00:8e:82 brd ff:ff:ff:ff:ff:ff link-netns cni-d7fb6c4b-3a70-9619-c00f-862937926a95 promiscuity 0 allmulti 0 minmtu 68 maxmtu 65535 
+    veth numtxqueues 4 numrxqueues 4 gso_max_size 65536 gso_max_segs 65535 tso_max_size 524280 tso_max_segs 65535 gro_max_size 65536 gso_ipv4_max_size 65536 gro_ipv4_max_size 65536 
+    inet 10.244.1.1/32 scope global vethfbcdd17b
+       valid_lft forever preferred_lft forever
+    inet6 fe80::8cb5:deff:fe00:8e82/64 scope link proto kernel_ll 
+       valid_lft forever preferred_lft forever
+default via 172.18.0.1 dev eth0 
+10.244.0.0/24 via 172.18.0.3 dev eth0 
+10.244.1.2 dev veth20443cdf scope host 
+10.244.1.3 dev vethfbcdd17b scope host 
+10.244.2.0/24 via 172.18.0.4 dev eth0 
+172.18.0.0/16 dev eth0 proto kernel scope link src 172.18.0.2 
+net.ipv4.ip_forward = 1
+
+===== cil-a-worker2: bridges (none expected with kindnet) and the address of every device =====
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if216       UP             172.18.0.2/16 fc00:f853:ccd:e793::2/64 fe80::505a:7aff:febb:f8a8/64 
+veth20443cdf@if2 UP             10.244.1.1/32 fe80::288c:9aff:fe68:cb56/64 
+vethfbcdd17b@if2 UP             10.244.1.1/32 fe80::8cb5:deff:fe00:8e82/64 
+
+===== pair: namespaces and cgroup of the sandbox (pause) and each container =====
+--- pause (pid 803)
+net:[4026533081]
+uts:[4026533216]
+ipc:[4026533217]
+pid:[4026533218]
+mnt:[4026533215]
+cgroup:[4026532448]
+0::/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-besteffort.slice/kubelet-kubepods-besteffort-pod3be9ddae_40bb_4b40_aee4_c48a8ba58d10.slice/cri-containerd-ac236f08d1adea91027a7d3d931d14e8b85fd13fe21109e24c04ba9dba70356d.scope
+--- web (pid 929)
+net:[4026533081]
+uts:[4026533216]
+ipc:[4026533217]
+pid:[4026533227]
+mnt:[4026533226]
+cgroup:[4026533228]
+0::/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-besteffort.slice/kubelet-kubepods-besteffort-pod3be9ddae_40bb_4b40_aee4_c48a8ba58d10.slice/cri-containerd-6014976ff3fd371d1272360924262d707b9b99319cb96d5345d8fafba1e42467.scope
+--- side (pid 1031)
+net:[4026533081]
+uts:[4026533216]
+ipc:[4026533217]
+pid:[4026533236]
+mnt:[4026533235]
+cgroup:[4026533237]
+0::/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-besteffort.slice/kubelet-kubepods-besteffort-pod3be9ddae_40bb_4b40_aee4_c48a8ba58d10.slice/cri-containerd-f2149fc566f57ad282cd6b851cc8859f47334bf344c788977c21055c16dcc150.scope
+
+===== localhost:8080 from side (same Pod as web) and from client (another Pod) =====
+pair (http 200)
+ (http 000)
+command terminated with exit code 7
+curl exit 7

@@ -1,0 +1,6 @@
+# The two values the Cilium v1.20.2 kind guide sets (Documentation/installation/kind.rst).
+# Everything else is the chart default; a chapter adds its own values file on top (cilium_install in lib.sh).
+image:
+  pullPolicy: IfNotPresent
+ipam:
+  mode: kubernetes

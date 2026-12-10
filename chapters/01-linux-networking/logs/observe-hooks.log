@@ -1,0 +1,91 @@
+
+===== VM kernel 6.8.0-117-generic: AppArmor build option, enabled flag and active LSMs =====
+CONFIG_SECURITY_APPARMOR=y
+Y
+lockdown,capability,landlock,yama,apparmor
+
+===== Pod A pair (netns cni-32c1432e-4b3c-2976-4ac8-c3d0c65707c1 on cil-a-worker2): nf_tables ruleset =====
+
+===== Pod A pair (netns cni-32c1432e-4b3c-2976-4ac8-c3d0c65707c1 on cil-a-worker2): iptables-legacy rules =====
+
+===== Pod A pair (netns cni-32c1432e-4b3c-2976-4ac8-c3d0c65707c1 on cil-a-worker2): registered IPv4 netfilter hooks =====
+family ip {
+	hook postrouting {
+		-0000000225 apparmor_ip_postroute
+	}
+}
+
+===== cil-a-worker2 (node namespace): nf_tables tables and base chains =====
+table ip nat
+table ip mangle
+table ip filter
+table ip6 mangle
+table ip6 nat
+table ip6 filter
+table inet kindnet-network-policies
+# Warning: table ip nat is managed by iptables-nft, do not touch!
+# Warning: table ip filter is managed by iptables-nft, do not touch!
+# Warning: table ip6 nat is managed by iptables-nft, do not touch!
+# Warning: XT target MASQUERADE not found
+# Warning: table ip6 filter is managed by iptables-nft, do not touch!
+table ip nat {
+		type nat hook prerouting priority dstnat; policy accept;
+		type nat hook input priority srcnat; policy accept;
+		type nat hook output priority dstnat; policy accept;
+		type nat hook postrouting priority srcnat; policy accept;
+table ip mangle {
+table ip filter {
+		type filter hook output priority filter; policy accept;
+		type filter hook input priority filter; policy accept;
+		type filter hook forward priority filter; policy accept;
+table ip6 mangle {
+table ip6 nat {
+		type nat hook output priority dstnat; policy accept;
+		type nat hook prerouting priority dstnat; policy accept;
+		type nat hook postrouting priority srcnat; policy accept;
+table ip6 filter {
+		type filter hook input priority filter; policy accept;
+		type filter hook forward priority filter; policy accept;
+		type filter hook output priority filter; policy accept;
+table inet kindnet-network-policies {
+		type filter hook postrouting priority srcnat - 5; policy accept;
+		type filter hook input priority srcnat + 1; policy accept;
+		type filter hook prerouting priority dstnat + 5; policy accept;
+
+===== cil-a-worker2 (node namespace): registered IPv4 netfilter hooks =====
+family ip {
+	hook prerouting {
+		-0000000400 ipv4_conntrack_defrag [nf_defrag_ipv4]
+		-0000000200 ipv4_conntrack_in [nf_conntrack]
+		-0000000100 nf_nat_ipv4_pre_routing [nf_nat]
+		-0000000095 chain inet kindnet-network-policies prerouting [nf_tables]
+	}
+	hook input {
+		 0000000000 chain ip filter INPUT [nf_tables]
+		+0000000100 nf_nat_ipv4_local_in [nf_nat]
+		+0000000101 chain inet kindnet-network-policies input [nf_tables]
+		+2147483647 nf_confirm [nf_conntrack]
+	}
+	hook forward {
+		 0000000000 chain ip filter FORWARD [nf_tables]
+	}
+	hook output {
+		-0000000400 ipv4_conntrack_defrag [nf_defrag_ipv4]
+		-0000000200 ipv4_conntrack_local [nf_conntrack]
+		-0000000100 nf_nat_ipv4_local_fn [nf_nat]
+		 0000000000 chain ip filter OUTPUT [nf_tables]
+	}
+	hook postrouting {
+		-0000000225 apparmor_ip_postroute
+		+0000000095 chain inet kindnet-network-policies postrouting [nf_tables]
+		+0000000100 nf_nat_ipv4_out [nf_nat]
+		+2147483647 nf_confirm [nf_conntrack]
+	}
+}
+
+===== VM namespace cil01-a (no Kubernetes): nf_tables ruleset and registered IPv4 netfilter hooks =====
+family ip {
+	hook postrouting {
+		-0000000225 apparmor_ip_postroute
+	}
+}

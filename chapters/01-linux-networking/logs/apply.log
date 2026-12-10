@@ -1,0 +1,9 @@
+deployment.apps/echo created
+service/echo created
+pod/client created
+pod/pair created
+Waiting for deployment "echo" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "echo" rollout to finish: 1 of 2 updated replicas are available...
+deployment "echo" successfully rolled out
+pod/client condition met
+pod/pair condition met

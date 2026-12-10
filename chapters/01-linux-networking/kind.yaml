@@ -1,0 +1,10 @@
+# One control plane and two workers with kind's default CNI (kindnet) and kube-proxy in iptables mode: the
+# Kubernetes networking that later chapters replace with Cilium. The node image comes from KIND_NODE_IMAGE.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane
+- role: worker
+- role: worker
+networking:
+  kubeProxyMode: iptables

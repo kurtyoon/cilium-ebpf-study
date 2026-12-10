@@ -1,0 +1,80 @@
+
+===== Pod CIDR of each node and the controller-manager flags that allocate them (cil-a-control-plane) =====
+NAME                  IP           PODCIDR
+cil-a-control-plane   172.18.0.3   10.244.0.0/24
+cil-a-worker          172.18.0.4   10.244.2.0/24
+cil-a-worker2         172.18.0.2   10.244.1.0/24
+    - --allocate-node-cidrs=true
+    - --cluster-cidr=10.244.0.0/16
+
+===== cil-a-worker2: routes with their protocol =====
+unicast default via 172.18.0.1 dev eth0 proto boot scope global 
+unicast 10.244.0.0/24 via 172.18.0.3 dev eth0 proto boot scope global 
+unicast 10.244.1.2 dev veth20443cdf proto boot scope host 
+unicast 10.244.1.3 dev vethfbcdd17b proto boot scope host 
+unicast 10.244.2.0/24 via 172.18.0.4 dev eth0 proto boot scope global 
+unicast 172.18.0.0/16 dev eth0 proto kernel scope link src 172.18.0.2 
+
+===== kindnetd on cil-a-worker2 (kindnet-ltd9f): hostNetwork, and the routes it added =====
+true
+I1210 hh:42:20.619990       1 main.go:347] Node cil-a-worker has CIDR [10.244.2.0/24] 
+I1210 hh:42:20.622507       1 routes.go:62] Adding route {Ifindex: 0 Dst: 10.244.2.0/24 Src: <nil> Gw: 172.18.0.4 Flags: [] Table: 0 Realm: 0} 
+I1210 hh:42:20.622728       1 main.go:324] handling current node
+I1210 hh:42:20.631617       1 main.go:347] Node cil-a-control-plane has CIDR [10.244.0.0/24] 
+I1210 hh:42:20.632115       1 routes.go:62] Adding route {Ifindex: 0 Dst: 10.244.0.0/24 Src: <nil> Gw: 172.18.0.3 Flags: [] Table: 0 Realm: 0} 
+I1210 hh:42:30.625059       1 main.go:347] Node cil-a-worker has CIDR [10.244.2.0/24] 
+I1210 hh:42:30.625379       1 main.go:324] handling current node
+I1210 hh:42:30.625438       1 main.go:347] Node cil-a-control-plane has CIDR [10.244.0.0/24] 
+
+===== cil-a-worker2: CNI configuration written by kindnetd, and the plugins it calls =====
+
+{
+	"cniVersion": "0.3.1",
+	"name": "kindnet",
+	"plugins": [
+	{
+		"type": "ptp",
+		"ipMasq": false,
+		"ipam": {
+			"type": "host-local",
+			"dataDir": "/run/cni-ipam-state",
+			"routes": [
+				
+				
+				{ "dst": "0.0.0.0/0" }
+			],
+			"ranges": [
+				
+				
+				[ { "subnet": "10.244.1.0/24" } ]
+			]
+		}
+		,
+		"mtu": 1500
+		
+	},
+	{
+		"type": "portmap",
+		"capabilities": {
+			"portMappings": true
+		}
+	}
+	]
+}
+host-local
+loopback
+portmap
+ptp
+
+===== cil-a-worker2: host-local IPAM state (one file per allocated address) =====
+10.244.1.2
+10.244.1.3
+last_reserved_ip.0
+lock
+10.244.1.2: f54746ce70527e3f6c33f778717c369e43b952820404b473edd6193cca9b5249
+eth0
+10.244.1.3: ac236f08d1adea91027a7d3d931d14e8b85fd13fe21109e24c04ba9dba70356d
+eth0
+POD ID              CREATED             STATE               NAME                    NAMESPACE           ATTEMPT             RUNTIME
+ac236f08d1ade       58 minutes ago      Ready               pair                    default             0                   (default)
+f54746ce70527       58 minutes ago      Ready               echo-5875c85df5-gm569   default             0                   (default)

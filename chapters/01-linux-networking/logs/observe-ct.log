@@ -1,0 +1,83 @@
+
+===== conntrack timeout for established TCP on cil-a-worker, and who set it =====
+net.netfilter.nf_conntrack_tcp_timeout_established = 86400
+I1210 hh:42:08.229985       1 sysctls.go:191] "Set sysctl" entry="net/netfilter/nf_conntrack_tcp_timeout_established" value=86400
+I1210 hh:42:08.230018       1 sysctls.go:191] "Set sysctl" entry="net/netfilter/nf_conntrack_tcp_timeout_close_wait" value=3600
+
+===== one connection from client to 10.96.212.191:80, requests at 0, 15, 30 and 50 s after it opens =====
+--- request 1 at hh:36:03
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 hh:36:03 GMT
+Content-Length: 21
+Content-Type: text/plain; charset=utf-8
+
+echo-5875c85df5-w645t (read exit 143)
+Terminated                 timeout 1 cat 0<&3
+
+===== after request 1: conntrack entry and KUBE-SVC counters (packets, target, comment) =====
+tcp      6 86394 ESTABLISHED src=10.244.2.2 dst=10.96.212.191 sport=60748 dport=80 src=10.244.1.53 dst=10.244.2.2 sport=8080 dport=60748 [ASSURED] mark=0 use=1
+0 KUBE-MARK-MASQ dpt:80
+0 KUBE-SEP-E5N75UJ6YD3SRFGF 0.50000000000
+1 KUBE-SEP-R432WIRIHOQIL6UR */
+endpoint of this connection: 10.244.1.53 (echo-5875c85df5-w645t)
+--- request 2 at hh:36:18
+Terminated                 timeout 1 cat 0<&3
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 hh:36:18 GMT
+Content-Length: 21
+Content-Type: text/plain; charset=utf-8
+
+echo-5875c85df5-w645t (read exit 143)
+
+===== after request 2 on the same connection =====
+tcp      6 86394 ESTABLISHED src=10.244.2.2 dst=10.96.212.191 sport=60748 dport=80 src=10.244.1.53 dst=10.244.2.2 sport=8080 dport=60748 [ASSURED] mark=0 use=1
+0 KUBE-MARK-MASQ dpt:80
+0 KUBE-SEP-E5N75UJ6YD3SRFGF 0.50000000000
+1 KUBE-SEP-R432WIRIHOQIL6UR */
+deployment.apps/echo scaled
+Waiting for deployment "echo" rollout to finish: 2 of 4 updated replicas are available...
+Waiting for deployment "echo" rollout to finish: 3 of 4 updated replicas are available...
+deployment "echo" successfully rolled out
+--- request 3 at hh:36:33
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 hh:36:33 GMT
+Content-Length: 21
+Content-Type: text/plain; charset=utf-8
+
+echo-5875c85df5-w645tTerminated                 timeout 1 cat 0<&3
+ (read exit 143)
+
+===== after request 3, with 4 endpoints =====
+tcp      6 86395 ESTABLISHED src=10.244.2.2 dst=10.96.212.191 sport=60748 dport=80 src=10.244.1.53 dst=10.244.2.2 sport=8080 dport=60748 [ASSURED] mark=0 use=1
+0 KUBE-MARK-MASQ dpt:80
+0 KUBE-SEP-E5N75UJ6YD3SRFGF 0.25000000000
+0 KUBE-SEP-R432WIRIHOQIL6UR 0.33333333349
+0 KUBE-SEP-FEENVNPGAOIJEO4J 0.50000000000
+0 KUBE-SEP-B66M45PMXTN7BBKM */
+
+===== delete echo-5875c85df5-w645t (10.244.1.53), the endpoint of this connection =====
+pod "echo-5875c85df5-w645t" deleted from default namespace
+NAME         ADDRESSTYPE   PORTS   ENDPOINTS                            AGE
+echo-bw9l6   IPv4          8080    10.244.1.2,10.244.2.55,10.244.2.56   110m
+--- request 4 at hh:36:53
+ (read exit 0)
+
+===== after request 4 =====
+tcp      6 27 LAST_ACK src=10.244.2.2 dst=10.96.212.191 sport=60748 dport=80 src=10.244.1.53 dst=10.244.2.2 sport=8080 dport=60748 [ASSURED] mark=0 use=1
+0 KUBE-MARK-MASQ dpt:80
+0 KUBE-SEP-E5N75UJ6YD3SRFGF 0.25000000000
+0 KUBE-SEP-UERKAKE77SDA7ZM5 0.33333333349
+0 KUBE-SEP-FEENVNPGAOIJEO4J 0.50000000000
+0 KUBE-SEP-B66M45PMXTN7BBKM */
+
+===== a new connection =====
+echo-5875c85df5-jg9pf (http 200)
+tcp      6 119 TIME_WAIT src=10.244.2.2 dst=10.96.212.191 sport=56272 dport=80 src=10.244.1.54 dst=10.244.2.2 sport=8080 dport=56272 [ASSURED] mark=0 use=1
+tcp      6 27 LAST_ACK src=10.244.2.2 dst=10.96.212.191 sport=60748 dport=80 src=10.244.1.53 dst=10.244.2.2 sport=8080 dport=60748 [ASSURED] mark=0 use=1
+0 KUBE-MARK-MASQ dpt:80
+0 KUBE-SEP-E5N75UJ6YD3SRFGF 0.25000000000
+1 KUBE-SEP-UERKAKE77SDA7ZM5 0.33333333349
+0 KUBE-SEP-FEENVNPGAOIJEO4J 0.50000000000
+0 KUBE-SEP-B66M45PMXTN7BBKM */
+deployment.apps/echo scaled
+deployment "echo" successfully rolled out

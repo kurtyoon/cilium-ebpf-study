@@ -1,0 +1,41 @@
+
+===== neighbor settings of cil01-va in cil01-a =====
+net.ipv4.neigh.cil01-va.unres_qlen_bytes = 212992
+net.ipv4.neigh.cil01-va.unres_qlen = 101
+net.ipv4.neigh.cil01-va.mcast_solicit = 3
+net.ipv4.neigh.cil01-va.retrans_time_ms = 1000
+
+===== arp_cache statistics before (unresolved_discards is the 12th column) =====
+entries  allocs   destroys hash_grows lookups  hits     res_failed rcv_probes_mcast rcv_probes_ucast periodic_gc_runs forced_gc_runs unresolved_discards table_fulls
+0000001c 00000058 00000036 00000000   00000573 00000471 00000000   00000000         00000000         00000707         00000000       00000000            00000000
+0000001c 00000045 0000004f 00000000   00000459 00000369 00000000   00000000         00000000         00000740         00000000       00000000            00000000
+0000001c 00000043 00000037 00000001   00000483 00000396 00000000   00000000         00000000         00000708         00000000       00000000            00000000
+0000001c 00000044 0000004c 00000002   00000463 00000374 00000000   00000000         00000000         00000628         00000000       00000000            00000000
+
+===== pwru: 150 pings of 1400 bytes, 2 ms apart, from cil01-a to 10.201.0.99 (no such host) =====
+time="2026-12-10Thh:20:23+09:00" level=fatal msg="exit status 1"
+From 10.201.0.1 icmp_seq=4 Destination Host Unreachable
+
+--- 10.201.0.99 ping statistics ---
+4 packets transmitted, 0 received, +4 errors, 100% packet loss, time 3058ms
+pipe 4
+2026/12/10 hh:20:19 INFO Attaching kprobes via=kprobe
+2026/12/10 hh:20:19 INFO Listening for events..
+SKB                CPU PROCESS          NETNS      MARK/x        IFACE       PROTO  MTU   LEN   TUPLE FUNC
+0xffff437d3a97cc00 3   <empty>:0        4026532619 0               2         0x0800 1500  1428  10.201.0.1:0->10.201.0.99:0(icmp) kfree_skb_reason(SKB_DROP_REASON_NEIGH_FAILED)
+0xffff437d3a97ca00 3   <empty>:0        4026532619 0               2         0x0800 1500  1428  10.201.0.1:0->10.201.0.99:0(icmp) kfree_skb_reason(SKB_DROP_REASON_NEIGH_FAILED)
+0xffff437d3a97c100 3   <empty>:0        4026532619 0               2         0x0800 1500  1428  10.201.0.1:0->10.201.0.99:0(icmp) kfree_skb_reason(SKB_DROP_REASON_NEIGH_FAILED)
+0xffff437d3ac93600 3   <empty>:0        4026532619 0               2         0x0800 1500  1428  10.201.0.1:0->10.201.0.99:0(icmp) kfree_skb_reason(SKB_DROP_REASON_NEIGH_FAILED)
+2026/12/10 hh:20:25 INFO Received signal, exiting program..
+2026/12/10 hh:20:25 INFO Detaching kprobes...
+
+===== dropped skbs by reason =====
+   4 SKB_DROP_REASON_NEIGH_FAILED
+
+===== neighbor entry and arp_cache statistics after =====
+10.201.0.99 dev cil01-va FAILED 
+entries  allocs   destroys hash_grows lookups  hits     res_failed rcv_probes_mcast rcv_probes_ucast periodic_gc_runs forced_gc_runs unresolved_discards table_fulls
+0000001e 00000058 00000036 00000000   00000573 00000471 00000000   00000000         00000000         00000707         00000000       00000000            00000000
+0000001e 00000045 0000004f 00000000   00000459 00000369 00000000   00000000         00000000         00000740         00000000       00000000            00000000
+0000001e 00000043 00000037 00000001   00000483 00000396 00000000   00000000         00000000         00000708         00000000       00000000            00000000
+0000001e 00000046 0000004c 00000002   00000466 00000374 00000001   00000000         00000000         00000628         00000000       00000000            00000000
