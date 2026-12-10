@@ -147,6 +147,11 @@ test_run_logged_writes_log() {
   grep -q '^hi$' "$TMP/ch/logs/up.log"
 }
 
+test_run_logged_masks_home() {
+  run_logged "$TMP/ch" observe-h echo "kubeconfig $HOME/.cache/x.yaml" >/dev/null 2>&1 || return 1
+  grep -qx 'kubeconfig $HOME/.cache/x.yaml' "$TMP/ch/logs/observe-h.log"
+}
+
 test_run_logged_masks_clock_hours() {
   run_logged "$TMP/ch" observe-x echo '2026/12/10 07:08:30 at 08:36:03, T16:20:23+09:00, mac 00:00:00:00:00:00 8e:b5:de:00:8e:82' \
     >/dev/null 2>&1 || return 1
@@ -301,6 +306,7 @@ run_case cache_outside_repo_by_default test_cache_outside_repo_by_default
 run_case down_absent_ok test_down_absent_ok
 run_case run_logged_writes_log test_run_logged_writes_log
 run_case run_logged_masks_clock_hours test_run_logged_masks_clock_hours
+run_case run_logged_masks_home test_run_logged_masks_home
 run_case down_deletes_when_more_clusters_follow test_down_deletes_when_more_clusters_follow
 run_case fetch_installs_pinned_clis test_fetch_installs_pinned_clis
 run_case vm_tools_refuses_other_kernel test_vm_tools_refuses_other_kernel

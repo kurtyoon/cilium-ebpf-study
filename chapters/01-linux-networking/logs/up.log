@@ -16,7 +16,7 @@ Creating cluster "cil-a" ...
 Set kubectl context to "kind-cil-a"
 You can now use your cluster with:
 
-kubectl cluster-info --context kind-cil-a --kubeconfig /Users/yunchangseop/.cache/cilium-ebpf-study/kubeconfig/cil-a.yaml
+kubectl cluster-info --context kind-cil-a --kubeconfig $HOME/.cache/cilium-ebpf-study/kubeconfig/cil-a.yaml
 
 Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
 docker.io/cilium/pwru:v1.0.12

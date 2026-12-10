@@ -113,7 +113,12 @@ mask_clock() {
   perl -pe 'BEGIN { $| = 1 } s/(?<![0-9A-Fa-f:])(?:[01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])(?![0-9:])/hh:$1:$2/g'
 }
 
-# run_logged CHAPTER_DIR STEP CMD...: run CMD and copy its output, clock hours masked, to CHAPTER_DIR/logs/STEP.log.
+# mask_home: write the home directory as $HOME so logs carry no local user name.
+mask_home() {
+  HOME_DIR=$HOME perl -pe 'BEGIN { $| = 1; $h = quotemeta($ENV{HOME_DIR}) } s/$h/\$HOME/g'
+}
+
+# run_logged CHAPTER_DIR STEP CMD...: run CMD and copy its output, clock hours and the home directory masked, to CHAPTER_DIR/logs/STEP.log.
 # A rerun replaces the file; earlier runs stay in git history.
 run_logged() {
   local dir=$1 step=$2 log
@@ -121,7 +126,7 @@ run_logged() {
   mkdir -p "$dir/logs"
   log="$dir/logs/$step.log"
   echo "log: $log"
-  "$@" 2>&1 | mask_clock | tee "$log"
+  "$@" 2>&1 | mask_clock | mask_home | tee "$log"
   return "${PIPESTATUS[0]}"
 }
 
